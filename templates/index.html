@@ -1,0 +1,2481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>拼单助手 - 办公室点餐神器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f5f5f5;
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background-color: #fff;
+        }
+        
+        .page {
+            display: none;
+            min-height: 100vh;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .header .subtitle {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-top: 4px;
+        }
+        
+        .content {
+            padding: 16px;
+        }
+        
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #333;
+        }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+        
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #666;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #667eea;
+            color: #667eea;
+        }
+        
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 14px;
+            min-width: auto;
+            width: auto;
+            display: inline-block;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .btn-group .btn {
+            flex: 1;
+        }
+        
+        .merchant-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .merchant-item {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .merchant-item:hover {
+            background: #f0f0f0;
+        }
+        
+        .merchant-item.selected {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border: 2px solid #667eea;
+        }
+        
+        .merchant-item.multi-selected {
+            background: linear-gradient(135deg, rgba(17, 153, 142, 0.1) 0%, rgba(56, 239, 125, 0.1) 100%);
+            border: 2px solid #11998e;
+        }
+        
+        .merchant-logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            margin-right: 16px;
+            position: relative;
+        }
+        
+        .merchant-check {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #11998e;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+        
+        .merchant-info h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .merchant-info p {
+            font-size: 13px;
+            color: #888;
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .form-textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .share-card {
+            text-align: center;
+            padding: 24px 16px;
+        }
+        
+        .share-code {
+            font-size: 48px;
+            font-weight: bold;
+            letter-spacing: 8px;
+            color: #667eea;
+            margin: 16px 0;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .share-link {
+            background: #f5f5f5;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #666;
+            word-break: break-all;
+            margin: 12px 0;
+        }
+        
+        .copy-btn {
+            margin-top: 12px;
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        
+        .menu-section {
+            margin-bottom: 24px;
+        }
+        
+        .menu-category {
+            font-size: 14px;
+            font-weight: 600;
+            color: #888;
+            padding: 8px 0;
+            margin-bottom: 12px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .menu-item {
+            display: flex;
+            padding: 16px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+        
+        .menu-item-info {
+            flex: 1;
+        }
+        
+        .menu-item-name {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .menu-item-desc {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 8px;
+        }
+        
+        .menu-item-price {
+            font-size: 16px;
+            font-weight: bold;
+            color: #eb3349;
+        }
+        
+        .menu-item-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .qty-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 50%;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .qty-btn.minus {
+            background: #f5f5f5;
+            color: #888;
+        }
+        
+        .qty-btn.plus {
+            background: #667eea;
+            color: white;
+        }
+        
+        .qty-value {
+            font-size: 16px;
+            font-weight: bold;
+            min-width: 24px;
+            text-align: center;
+        }
+        
+        .note-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #eee;
+            border-radius: 6px;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+        
+        .selected-items {
+            position: sticky;
+            bottom: 0;
+            background: white;
+            padding: 16px;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            z-index: 100;
+        }
+        
+        .selected-summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .selected-count {
+            background: #667eea;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .selected-total {
+            font-size: 18px;
+            font-weight: bold;
+            color: #eb3349;
+        }
+        
+        .summary-card {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        
+        .summary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .summary-name {
+            font-weight: 600;
+            font-size: 15px;
+        }
+        
+        .summary-total {
+            font-weight: bold;
+            color: #eb3349;
+            font-size: 15px;
+        }
+        
+        .summary-items {
+            font-size: 13px;
+            color: #666;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+        }
+        
+        .grand-total {
+            font-size: 24px;
+            font-weight: bold;
+            color: #eb3349;
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(235, 51, 73, 0.1) 0%, rgba(244, 92, 67, 0.1) 100%);
+            border-radius: 12px;
+            margin: 16px 0;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-active {
+            background: rgba(17, 153, 142, 0.1);
+            color: #11998e;
+        }
+        
+        .status-closed {
+            background: rgba(235, 51, 73, 0.1);
+            color: #eb3349;
+        }
+        
+        .status-expired {
+            background: rgba(102, 102, 102, 0.1);
+            color: #666;
+        }
+        
+        .paid-badge {
+            background: rgba(17, 153, 142, 0.1);
+            color: #11998e;
+        }
+        
+        .unpaid-badge {
+            background: rgba(235, 51, 73, 0.1);
+            color: #eb3349;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #888;
+        }
+        
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+        
+        .menu-summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .menu-summary-name {
+            font-weight: 600;
+        }
+        
+        .menu-summary-qty {
+            background: #667eea;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .menu-summary-participants {
+            font-size: 11px;
+            color: #888;
+            margin-top: 4px;
+        }
+        
+        .divider {
+            height: 1px;
+            background: #f0f0f0;
+            margin: 16px 0;
+        }
+        
+        .merchant-detail {
+            text-align: center;
+            padding: 16px;
+        }
+        
+        .merchant-detail-name {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        
+        .merchant-detail-info {
+            font-size: 13px;
+            color: #888;
+        }
+        
+        .participant-note {
+            font-size: 12px;
+            color: #888;
+            font-style: italic;
+            margin-top: 4px;
+        }
+        
+        .item-note {
+            font-size: 11px;
+            color: #667eea;
+            font-style: italic;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .loading.active {
+            display: block;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f0f0f0;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .toast.active {
+            display: block;
+        }
+        
+        .back-btn {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .header.with-back {
+            display: flex;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .stats-row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        
+        .stat-card {
+            flex: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-top: 4px;
+        }
+        
+        .stats-row-3 {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        
+        .stats-row-3 .stat-card {
+            padding: 12px;
+        }
+        
+        .stats-row-3 .stat-value {
+            font-size: 18px;
+        }
+        
+        .template-card {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .template-card:hover {
+            background: #f0f0f0;
+        }
+        
+        .template-card.selected {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border: 2px solid #667eea;
+        }
+        
+        .template-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .template-info {
+            font-size: 12px;
+            color: #888;
+            margin-top: 4px;
+        }
+        
+        .mode-toggle {
+            display: flex;
+            background: #f5f5f5;
+            border-radius: 10px;
+            padding: 4px;
+            margin-bottom: 16px;
+        }
+        
+        .mode-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #666;
+        }
+        
+        .mode-btn.active {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .merchant-tabs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 16px;
+        }
+        
+        .merchant-tab {
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: #f5f5f5;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+        
+        .merchant-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .merchant-section {
+            margin-bottom: 24px;
+            border: 2px solid #f0f0f0;
+            border-radius: 12px;
+            padding: 12px;
+        }
+        
+        .merchant-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .merchant-section-title {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .batch-merchant-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .batch-merchant-tag {
+            padding: 6px 12px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border-radius: 16px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #667eea;
+        }
+        
+        .payment-stats {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+        }
+        
+        .payment-stats.paid {
+            background: rgba(17, 153, 142, 0.1);
+        }
+        
+        .payment-stats.unpaid {
+            background: rgba(235, 51, 73, 0.1);
+        }
+        
+        .payment-toggle {
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: none;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .payment-toggle.paid {
+            background: rgba(17, 153, 142, 0.1);
+            color: #11998e;
+        }
+        
+        .payment-toggle.unpaid {
+            background: rgba(235, 51, 73, 0.1);
+            color: #eb3349;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="toast" id="toast"></div>
+        
+        <div id="page-home" class="page active">
+            <div class="header">
+                <h1>拼单助手</h1>
+                <div class="subtitle">办公室点餐神器</div>
+            </div>
+            <div class="content">
+                <div class="card">
+                    <button class="btn btn-primary" onclick="navigateTo('create')">
+                        🎉 发起新拼单
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">加入拼单</div>
+                    <div class="form-group">
+                        <input type="text" id="join-code" class="form-input" placeholder="输入拼单码（如：ABC123）" maxlength="6">
+                    </div>
+                    <button class="btn btn-outline" onclick="joinByCode()">
+                        🔗 加入拼单
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">最近拼单</div>
+                    <div id="recent-orders" class="empty-state">
+                        <div class="empty-icon">📋</div>
+                        <p>暂无拼单记录</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="page-create" class="page">
+            <div class="header with-back">
+                <button class="back-btn" onclick="navigateTo('home')">←</button>
+                <h1>发起拼单</h1>
+            </div>
+            <div class="content">
+                <div class="card">
+                    <div class="card-title">拼单模式</div>
+                    <div class="mode-toggle">
+                        <button class="mode-btn active" onclick="setCreateMode('single', this)">
+                            🍵 单商家
+                        </button>
+                        <button class="mode-btn" onclick="setCreateMode('multi', this)">
+                            🍵🍗 多商家
+                        </button>
+                    </div>
+                    <p style="font-size: 12px; color: #888; text-align: center;">
+                        单商家：奶茶/炸鸡二选一；多商家：同时点奶茶+炸鸡
+                    </p>
+                </div>
+                
+                <div id="single-merchant-section">
+                    <div class="card">
+                        <div class="card-title">选择商家</div>
+                        <div id="merchant-list" class="merchant-list loading">
+                            <div class="spinner"></div>
+                            <p>加载中...</p>
+                        </div>
+                    </div>
+                    
+                    <div id="template-section" style="display: none;">
+                        <div class="card">
+                            <div class="card-title">常用模板（可选）</div>
+                            <div id="template-list">
+                                <p style="color: #888; font-size: 13px;">暂无模板，下单后可保存为模板</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="multi-merchant-section" style="display: none;">
+                    <div class="card">
+                        <div class="card-title">选择多家商家（可多选）</div>
+                        <div id="multi-merchant-list" class="merchant-list loading">
+                            <div class="spinner"></div>
+                            <p>加载中...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card" id="selected-merchants-display" style="display: none;">
+                        <div class="card-title">已选商家</div>
+                        <div id="selected-merchants-tags" class="batch-merchant-selector">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">发起人信息</div>
+                    <div class="form-group">
+                        <label class="form-label">您的姓名 *</label>
+                        <input type="text" id="initiator-name" class="form-input" placeholder="请输入您的姓名">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">联系电话</label>
+                        <input type="tel" id="initiator-phone" class="form-input" placeholder="选填">
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary" onclick="createGroupOrder()">
+                    🚀 发起拼单
+                </button>
+            </div>
+        </div>
+        
+        <div id="page-share" class="page">
+            <div class="header with-back">
+                <button class="back-btn" onclick="navigateTo('home')">🏠</button>
+                <h1 id="share-page-title">拼单已创建</h1>
+            </div>
+            <div class="content">
+                <div class="card share-card">
+                    <div class="card-title">分享给同事</div>
+                    <div class="share-code" id="share-code-display">ABC123</div>
+                    <p style="color: #888; font-size: 13px;">拼单码</p>
+                    <div class="divider"></div>
+                    <div class="card-title" style="margin-top: 0;">商家</div>
+                    <div id="share-merchants" class="batch-merchant-selector" style="justify-content: center;">
+                        <span class="batch-merchant-tag">喜茶</span>
+                    </div>
+                    <div id="share-status" style="margin-top: 12px;">
+                        <span class="status-badge status-active">进行中</span>
+                    </div>
+                    <div class="share-link" id="share-link">
+                        http://localhost:5000/join/ABC123
+                    </div>
+                    <button class="copy-btn" onclick="copyShareLink()">📋 复制链接</button>
+                </div>
+                
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-participants">0</div>
+                        <div class="stat-label">参与人数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-total">¥0</div>
+                        <div class="stat-label">总金额</div>
+                    </div>
+                </div>
+                
+                <div class="stats-row-3">
+                    <div class="stat-card" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+                        <div class="stat-value" id="stat-paid">¥0</div>
+                        <div class="stat-label">已收款</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);">
+                        <div class="stat-value" id="stat-unpaid">¥0</div>
+                        <div class="stat-label">待收款</div>
+                    </div>
+                </div>
+                
+                <button class="btn btn-success" onclick="viewSummary()">
+                    📊 查看订单汇总
+                </button>
+                
+                <div class="btn-group" style="margin-top: 12px;">
+                    <button class="btn btn-danger" id="btn-close-order" onclick="closeOrder()">
+                        ⏹️ 结束拼单
+                    </button>
+                    <button class="btn btn-success" id="btn-reopen-order" onclick="reopenOrder()" style="display: none;">
+                        🔄 重新开启
+                    </button>
+                </div>
+                
+                <button class="btn btn-secondary" style="margin-top: 12px; background: #ffeeee; color: #eb3349;" onclick="saveAsTemplate()">
+                    💾 保存为常用模板
+                </button>
+                
+                <button class="btn btn-secondary" style="margin-top: 12px; background: #ffeeee; color: #eb3349;" onclick="deleteOrder()">
+                    🗑️ 删除拼单
+                </button>
+            </div>
+        </div>
+        
+        <div id="page-join" class="page">
+            <div class="header with-back">
+                <button class="back-btn" onclick="goBackFromJoin()">←</button>
+                <h1 id="join-header-title">加入拼单</h1>
+            </div>
+            <div id="join-content" class="content">
+                <div class="loading active">
+                    <div class="spinner"></div>
+                    <p>加载拼单信息...</p>
+                </div>
+            </div>
+        </div>
+        
+        <div id="page-summary" class="page">
+            <div class="header with-back">
+                <button class="back-btn" onclick="navigateTo('share')">←</button>
+                <h1 id="summary-page-title">订单汇总</h1>
+            </div>
+            <div id="summary-content" class="content">
+                <div class="loading active">
+                    <div class="spinner"></div>
+                    <p>加载汇总信息...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentPage = 'home';
+        let currentShareCode = null;
+        let currentOrderType = 'single';
+        let selectedMerchantId = null;
+        let selectedMerchantIds = [];
+        let selectedTemplateId = null;
+        let selectedItems = {};
+        let multiSelectedItems = {};
+        let fromPage = 'home';
+        let existingParticipant = null;
+        let menuDataCache = null;
+        let currentBatchData = null;
+        
+        let recentOrders = JSON.parse(localStorage.getItem('recentOrders') || '[]');
+        
+        function showToast(message, duration = 2000) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('active');
+            setTimeout(() => toast.classList.remove('active'), duration);
+        }
+        
+        function navigateTo(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(`page-${page}`).classList.add('active');
+            currentPage = page;
+            
+            window.location.hash = page === 'home' ? '' : page;
+            
+            if (page === 'create') {
+                loadMerchants();
+            }
+        }
+        
+        function setCreateMode(mode, btn) {
+            currentOrderType = mode;
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            document.getElementById('single-merchant-section').style.display = mode === 'single' ? 'block' : 'none';
+            document.getElementById('multi-merchant-section').style.display = mode === 'multi' ? 'block' : 'none';
+            
+            if (mode === 'multi') {
+                selectedMerchantIds = [];
+            }
+        }
+        
+        async function loadMerchants() {
+            const container = document.getElementById('merchant-list');
+            const multiContainer = document.getElementById('multi-merchant-list');
+            
+            container.innerHTML = '<div class="spinner"></div><p>加载中...</p>';
+            multiContainer.innerHTML = '<div class="spinner"></div><p>加载中...</p>';
+            
+            try {
+                const response = await fetch('/api/merchants');
+                const merchants = await response.json();
+                
+                if (merchants.length === 0) {
+                    const emptyHtml = '<div class="empty-state"><div class="empty-icon">🏪</div><p>暂无商家</p></div>';
+                    container.innerHTML = emptyHtml;
+                    multiContainer.innerHTML = emptyHtml;
+                    return;
+                }
+                
+                container.innerHTML = merchants.map(m => `
+                    <div class="merchant-item" onclick="selectMerchant(${m.id}, this)">
+                        <div class="merchant-logo">
+                            ${m.name.charAt(0)}
+                        </div>
+                        <div class="merchant-info">
+                            <h3>${m.name}</h3>
+                            <p>${m.description || m.address || ''}</p>
+                        </div>
+                    </div>
+                `).join('');
+                
+                multiContainer.innerHTML = merchants.map(m => `
+                    <div class="merchant-item" onclick="toggleMultiMerchant(${m.id}, this)">
+                        <div class="merchant-logo" id="multi-logo-${m.id}">
+                            ${m.name.charAt(0)}
+                        </div>
+                        <div class="merchant-info">
+                            <h3>${m.name}</h3>
+                            <p>${m.description || m.address || ''}</p>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (e) {
+                const errorHtml = '<div class="empty-state"><div class="empty-icon">❌</div><p>加载失败，请重试</p></div>';
+                container.innerHTML = errorHtml;
+                multiContainer.innerHTML = errorHtml;
+                console.error(e);
+            }
+        }
+        
+        function selectMerchant(id, element) {
+            selectedMerchantId = id;
+            document.querySelectorAll('#merchant-list .merchant-item').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+            
+            loadTemplates(id);
+        }
+        
+        function toggleMultiMerchant(id, element) {
+            const idx = selectedMerchantIds.indexOf(id);
+            const logo = document.getElementById(`multi-logo-${id}`);
+            
+            if (idx > -1) {
+                selectedMerchantIds.splice(idx, 1);
+                element.classList.remove('multi-selected');
+                if (logo.querySelector('.merchant-check')) {
+                    logo.querySelector('.merchant-check').remove();
+                }
+            } else {
+                selectedMerchantIds.push(id);
+                element.classList.add('multi-selected');
+                if (!logo.querySelector('.merchant-check')) {
+                    const check = document.createElement('div');
+                    check.className = 'merchant-check';
+                    check.textContent = '✓';
+                    logo.appendChild(check);
+                }
+            }
+            
+            updateSelectedMerchantsDisplay();
+        }
+        
+        function updateSelectedMerchantsDisplay() {
+            const display = document.getElementById('selected-merchants-display');
+            const tags = document.getElementById('selected-merchants-tags');
+            
+            if (selectedMerchantIds.length === 0) {
+                display.style.display = 'none';
+                return;
+            }
+            
+            display.style.display = 'block';
+            
+            fetch('/api/merchants')
+                .then(r => r.json())
+                .then(merchants => {
+                    tags.innerHTML = selectedMerchantIds.map(id => {
+                        const m = merchants.find(mer => mer.id === id);
+                        return `<span class="batch-merchant-tag">${m?.name || '商家'}</span>`;
+                    }).join('');
+                });
+        }
+        
+        async function loadTemplates(merchantId) {
+            const section = document.getElementById('template-section');
+            const list = document.getElementById('template-list');
+            
+            try {
+                const response = await fetch(`/api/templates?merchant_id=${merchantId}`);
+                const templates = await response.json();
+                
+                if (templates.length === 0) {
+                    section.style.display = 'none';
+                    return;
+                }
+                
+                section.style.display = 'block';
+                selectedTemplateId = null;
+                
+                list.innerHTML = templates.map(t => `
+                    <div class="template-card" onclick="selectTemplate(${t.id}, this)">
+                        <div class="template-name">${t.name}</div>
+                        <div class="template-info">使用 ${t.used_count} 次 · ${new Date(t.created_at).toLocaleDateString()}</div>
+                    </div>
+                `).join('');
+                
+            } catch (e) {
+                console.error(e);
+            }
+        }
+        
+        function selectTemplate(id, element) {
+            selectedTemplateId = id;
+            document.querySelectorAll('.template-card').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+        }
+        
+        async function createGroupOrder() {
+            const name = document.getElementById('initiator-name').value.trim();
+            if (!name) {
+                showToast('请输入您的姓名');
+                return;
+            }
+            
+            const phone = document.getElementById('initiator-phone').value.trim();
+            
+            if (currentOrderType === 'single') {
+                if (!selectedMerchantId) {
+                    showToast('请选择一个商家');
+                    return;
+                }
+                
+                try {
+                    let items = [];
+                    if (selectedTemplateId) {
+                        const templateRes = await fetch(`/api/templates/${selectedTemplateId}/use`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' }
+                        });
+                    }
+                    
+                    const response = await fetch('/api/group-orders', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            merchant_id: selectedMerchantId,
+                            initiator_name: name,
+                            initiator_phone: phone || null
+                        })
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        currentShareCode = result.group_order.share_code;
+                        currentOrderType = 'single';
+                        
+                        recentOrders.unshift({
+                            code: currentShareCode,
+                            type: 'single',
+                            merchant: result.group_order.merchant.name,
+                            initiator: name,
+                            time: new Date().toISOString()
+                        });
+                        recentOrders = recentOrders.slice(0, 10);
+                        localStorage.setItem('recentOrders', JSON.stringify(recentOrders));
+                        
+                        showSharePage(result.group_order);
+                    } else {
+                        showToast('创建失败，请重试');
+                    }
+                } catch (e) {
+                    showToast('网络错误，请重试');
+                    console.error(e);
+                }
+                
+            } else {
+                if (selectedMerchantIds.length === 0) {
+                    showToast('请至少选择一个商家');
+                    return;
+                }
+                
+                try {
+                    const response = await fetch('/api/batches', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            merchant_ids: selectedMerchantIds,
+                            initiator_name: name,
+                            initiator_phone: phone || null
+                        })
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        currentShareCode = result.batch.share_code;
+                        currentOrderType = 'batch';
+                        
+                        recentOrders.unshift({
+                            code: currentShareCode,
+                            type: 'batch',
+                            merchants: selectedMerchantIds.length + '家',
+                            initiator: name,
+                            time: new Date().toISOString()
+                        });
+                        recentOrders = recentOrders.slice(0, 10);
+                        localStorage.setItem('recentOrders', JSON.stringify(recentOrders));
+                        
+                        showBatchSharePage(result);
+                    } else {
+                        showToast('创建失败，请重试');
+                    }
+                } catch (e) {
+                    showToast('网络错误，请重试');
+                    console.error(e);
+                }
+            }
+        }
+        
+        function showSharePage(groupOrder) {
+            currentShareCode = groupOrder.share_code;
+            currentOrderType = 'single';
+            
+            document.getElementById('share-page-title').textContent = '拼单已创建';
+            document.getElementById('share-code-display').textContent = groupOrder.share_code;
+            document.getElementById('share-merchants').innerHTML = 
+                `<span class="batch-merchant-tag">${groupOrder.merchant?.name || groupOrder.merchant_id}</span>`;
+            
+            const link = window.location.origin + '/join/' + groupOrder.share_code;
+            document.getElementById('share-link').textContent = link;
+            
+            updateStatusBadge(groupOrder.status);
+            
+            navigateTo('share');
+            loadSummary();
+        }
+        
+        function showBatchSharePage(result) {
+            currentShareCode = result.batch.share_code;
+            currentOrderType = 'batch';
+            currentBatchData = result;
+            
+            document.getElementById('share-page-title').textContent = '多商家拼单';
+            document.getElementById('share-code-display').textContent = result.batch.share_code;
+            
+            const merchantNames = result.group_orders.map(o => o.merchant?.name || '商家').join(' · ');
+            document.getElementById('share-merchants').innerHTML = 
+                result.group_orders.map(o => `<span class="batch-merchant-tag">${o.merchant?.name || '商家'}</span>`).join('');
+            
+            const link = window.location.origin + '/join/' + result.batch.share_code;
+            document.getElementById('share-link').textContent = link;
+            
+            updateStatusBadge(result.batch.status);
+            
+            navigateTo('share');
+            loadBatchSummary();
+        }
+        
+        function updateStatusBadge(status) {
+            const statusEl = document.getElementById('share-status');
+            const closeBtn = document.getElementById('btn-close-order');
+            const reopenBtn = document.getElementById('btn-reopen-order');
+            
+            let badgeClass = 'status-active';
+            let text = '进行中';
+            
+            if (status === 'closed') {
+                badgeClass = 'status-closed';
+                text = '已结束';
+                closeBtn.style.display = 'none';
+                reopenBtn.style.display = 'block';
+            } else if (status === 'expired') {
+                badgeClass = 'status-expired';
+                text = '已过期';
+                closeBtn.style.display = 'none';
+                reopenBtn.style.display = 'block';
+            } else {
+                closeBtn.style.display = 'block';
+                reopenBtn.style.display = 'none';
+            }
+            
+            statusEl.innerHTML = `<span class="status-badge ${badgeClass}">${text}</span>`;
+        }
+        
+        function copyShareLink() {
+            const link = document.getElementById('share-link').textContent;
+            navigator.clipboard.writeText(link).then(() => {
+                showToast('链接已复制到剪贴板');
+            }).catch(() => {
+                showToast('复制失败，请手动复制');
+            });
+        }
+        
+        async function loadSummary() {
+            if (!currentShareCode) return;
+            
+            try {
+                const response = await fetch(`/api/group-orders/${currentShareCode}/summary`);
+                const summary = await response.json();
+                
+                document.getElementById('stat-participants').textContent = summary.participant_count;
+                document.getElementById('stat-total').textContent = '¥' + summary.grand_total.toFixed(1);
+                document.getElementById('stat-paid').textContent = '¥0';
+                document.getElementById('stat-unpaid').textContent = '¥' + summary.grand_total.toFixed(1);
+                
+                updateStatusBadge(summary.group_order.status);
+                
+            } catch (e) {
+                console.error(e);
+            }
+        }
+        
+        async function loadBatchSummary() {
+            if (!currentShareCode) return;
+            
+            try {
+                const response = await fetch(`/api/batches/${currentShareCode}/summary`);
+                const summary = await response.json();
+                
+                document.getElementById('stat-participants').textContent = summary.participant_count;
+                document.getElementById('stat-total').textContent = '¥' + summary.grand_total.toFixed(1);
+                document.getElementById('stat-paid').textContent = '¥' + summary.total_paid.toFixed(1);
+                document.getElementById('stat-unpaid').textContent = '¥' + summary.total_unpaid.toFixed(1);
+                
+                updateStatusBadge(summary.batch.status);
+                
+            } catch (e) {
+                console.error(e);
+            }
+        }
+        
+        async function saveAsTemplate() {
+            const name = prompt('请输入模板名称：', '我的常用搭配');
+            if (!name) return;
+            
+            try {
+                const response = await fetch(`/api/group-orders/${currentShareCode}/save-template`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: name })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showToast('已保存为模板');
+                } else {
+                    showToast('保存失败');
+                }
+            } catch (e) {
+                showToast('保存失败');
+                console.error(e);
+            }
+        }
+        
+        async function closeOrder() {
+            if (!confirm('确定要结束拼单吗？结束后其他人将无法加入。')) return;
+            
+            try {
+                let url, body;
+                if (currentOrderType === 'batch') {
+                    url = `/api/batches/${currentShareCode}/close`;
+                } else {
+                    url = `/api/group-orders/${currentShareCode}/close`;
+                }
+                
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showToast('拼单已结束');
+                    updateStatusBadge('closed');
+                    if (currentOrderType === 'batch') {
+                        loadBatchSummary();
+                    } else {
+                        loadSummary();
+                    }
+                }
+            } catch (e) {
+                showToast('操作失败');
+                console.error(e);
+            }
+        }
+        
+        async function reopenOrder() {
+            try {
+                const url = currentOrderType === 'batch' 
+                    ? `/api/batches/${currentShareCode}/reopen` 
+                    : `/api/group-orders/${currentShareCode}/reopen`;
+                
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showToast('拼单已重新开启');
+                    updateStatusBadge('active');
+                }
+            } catch (e) {
+                showToast('操作失败');
+                console.error(e);
+            }
+        }
+        
+        async function deleteOrder() {
+            if (!confirm('确定要删除这个拼单吗？\n\n⚠️ 所有参与记录和订单数据将被永久删除，无法恢复！')) return;
+            
+            try {
+                const url = currentOrderType === 'batch' 
+                    ? `/api/batches/${currentShareCode}` 
+                    : `/api/group-orders/${currentShareCode}`;
+                
+                const response = await fetch(url, {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showToast('拼单已删除');
+                    
+                    recentOrders = recentOrders.filter(o => o.code !== currentShareCode);
+                    localStorage.setItem('recentOrders', JSON.stringify(recentOrders));
+                    updateRecentOrdersDisplay();
+                    
+                    currentShareCode = null;
+                    navigateTo('home');
+                } else {
+                    showToast(result.error || '删除失败');
+                }
+            } catch (e) {
+                showToast('操作失败');
+                console.error(e);
+            }
+        }
+        
+        async function viewSummary() {
+            if (currentOrderType === 'batch') {
+                await loadFullBatchSummary();
+            } else {
+                await loadFullSummary();
+            }
+            navigateTo('summary');
+        }
+        
+        async function loadFullSummary() {
+            if (!currentShareCode) return;
+            
+            document.getElementById('summary-page-title').textContent = '订单汇总';
+            const container = document.getElementById('summary-content');
+            container.innerHTML = '<div class="loading active"><div class="spinner"></div><p>加载汇总信息...</p></div>';
+            
+            try {
+                const response = await fetch(`/api/group-orders/${currentShareCode}/summary`);
+                const summary = await response.json();
+                
+                let html = `
+                    <div class="card">
+                        <div class="card-title">拼单信息</div>
+                        <div class="merchant-detail">
+                            <div class="merchant-detail-name">${summary.group_order.merchant?.name || '商家'}</div>
+                            <div class="merchant-detail-info">拼单码: ${summary.group_order.share_code} | 发起人: ${summary.group_order.initiator_name}</div>
+                            <div style="margin-top: 8px;">
+                                <span class="status-badge status-${summary.group_order.status === 'active' ? 'active' : summary.group_order.status === 'closed' ? 'closed' : 'expired'}">
+                                    ${summary.group_order.status === 'active' ? '进行中' : summary.group_order.status === 'closed' ? '已结束' : '已过期'}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-row">
+                        <div class="stat-card">
+                            <div class="stat-value">${summary.participant_count}</div>
+                            <div class="stat-label">参与人数</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">${summary.menu_summary.length}</div>
+                            <div class="stat-label">商品种类</div>
+                        </div>
+                    </div>
+                    
+                    <div class="grand-total">
+                        总金额: ¥${summary.grand_total.toFixed(1)}
+                    </div>
+                `;
+                
+                if (summary.menu_summary.length > 0) {
+                    html += `
+                        <div class="card">
+                            <div class="card-title">商品汇总</div>
+                            ${summary.menu_summary.map(item => `
+                                <div class="menu-summary-item">
+                                    <div>
+                                        <div class="menu-summary-name">${item.name}</div>
+                                        <div class="menu-summary-participants">
+                                            ${item.participants.join('、')}
+                                        </div>
+                                    </div>
+                                    <div style="text-align: right;">
+                                        <div class="menu-summary-qty">x${item.total_quantity}</div>
+                                        <div style="font-size: 13px; color: #888; margin-top: 4px;">
+                                            ¥${(item.price * item.total_quantity).toFixed(1)}
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+                
+                if (summary.participants.length > 0) {
+                    html += `
+                        <div class="card">
+                            <div class="card-title">个人订单 & 付款状态</div>
+                            ${summary.participants.map(p => `
+                                <div class="summary-card" id="participant-card-${p.participant.id}">
+                                    <div class="summary-header">
+                                        <div style="display: flex; align-items: center; gap: 8px;">
+                                            <span class="summary-name">${p.participant.name}</span>
+                                            <span class="status-badge ${p.participant.paid ? 'paid-badge' : 'unpaid-badge'}" 
+                                                style="cursor: pointer;"
+                                                onclick="togglePayment(${p.participant.id}, ${p.participant.paid})">
+                                                ${p.participant.paid ? '已付款' : '未付款'}
+                                            </span>
+                                        </div>
+                                        <span class="summary-total">¥${p.total.toFixed(1)}</span>
+                                    </div>
+                                    ${p.participant.note ? `<div class="participant-note">备注: ${p.participant.note}</div>` : ''}
+                                    <div class="summary-items">
+                                        ${p.items.map(item => `
+                                            <div class="summary-item">
+                                                <span>${item.name} x${item.quantity}
+                                                    ${item.note ? `<span class="item-note">(${item.note})</span>` : ''}
+                                                </span>
+                                                <span>¥${item.subtotal.toFixed(1)}</span>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                    <div style="margin-top: 8px; display: flex; gap: 8px;">
+                                        <button class="payment-toggle ${p.participant.paid ? 'paid' : 'unpaid'}" 
+                                            onclick="togglePayment(${p.participant.id}, ${p.participant.paid})">
+                                            ${p.participant.paid ? '标记未付' : '标记已付'}
+                                        </button>
+                                        <button class="payment-toggle" style="background: #ffeeee; color: #eb3349;"
+                                            onclick="deleteParticipantFromSummary(${p.participant.id}, '${p.participant.name}')">
+                                            删除
+                                        </button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+                
+                if (summary.participants.length === 0) {
+                    html += `
+                        <div class="empty-state">
+                            <div class="empty-icon">👥</div>
+                            <p>还没有人加入拼单</p>
+                            <p style="font-size: 12px; color: #aaa;">快把拼单码分享给同事吧！</p>
+                        </div>
+                    `;
+                }
+                
+                container.innerHTML = html;
+                
+            } catch (e) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">❌</div><p>加载失败，请返回重试</p></div>';
+                console.error(e);
+            }
+        }
+        
+        async function loadFullBatchSummary() {
+            if (!currentShareCode) return;
+            
+            document.getElementById('summary-page-title').textContent = '多商家汇总';
+            const container = document.getElementById('summary-content');
+            container.innerHTML = '<div class="loading active"><div class="spinner"></div><p>加载汇总信息...</p></div>';
+            
+            try {
+                const response = await fetch(`/api/batches/${currentShareCode}/summary`);
+                const summary = await response.json();
+                
+                let html = `
+                    <div class="card">
+                        <div class="card-title">拼单信息</div>
+                        <div class="merchant-detail">
+                            <div class="merchant-detail-name">多商家拼单</div>
+                            <div class="merchant-detail-info">拼单码: ${summary.batch.share_code} | 发起人: ${summary.batch.initiator_name}</div>
+                            <div style="margin-top: 8px;">
+                                <span class="status-badge status-${summary.batch.status === 'active' ? 'active' : summary.batch.status === 'closed' ? 'closed' : 'expired'}">
+                                    ${summary.batch.status === 'active' ? '进行中' : summary.batch.status === 'closed' ? '已结束' : '已过期'}
+                                </span>
+                            </div>
+                            <div style="margin-top: 12px;" class="batch-merchant-selector" style="justify-content: center;">
+                                ${summary.merchant_summaries.map(m => `
+                                    <span class="batch-merchant-tag">${m.merchant.name}</span>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-row">
+                        <div class="stat-card">
+                            <div class="stat-value">${summary.participant_count}</div>
+                            <div class="stat-label">参与人数</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">¥${summary.grand_total.toFixed(1)}</div>
+                            <div class="stat-label">总金额</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-row-3">
+                        <div class="stat-card" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+                            <div class="stat-value">¥${summary.total_paid.toFixed(1)}</div>
+                            <div class="stat-label">已收款</div>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);">
+                            <div class="stat-value">¥${summary.total_unpaid.toFixed(1)}</div>
+                            <div class="stat-label">待收款</div>
+                        </div>
+                    </div>
+                `;
+                
+                for (const ms of summary.merchant_summaries) {
+                    html += `
+                        <div class="card">
+                            <div class="card-title" style="display: flex; align-items: center; gap: 8px;">
+                                <span style="background: #667eea; color: white; padding: 2px 8px; border-radius: 4px; font-size: 12px;">
+                                    ${ms.merchant.name}
+                                </span>
+                                <span style="color: #888; font-size: 13px;">
+                                    ${ms.participant_count}人 · ¥${ms.total.toFixed(1)}
+                                </span>
+                            </div>
+                            
+                            ${ms.menu_summary.length > 0 ? `
+                                <div style="margin-bottom: 12px;">
+                                    <div style="font-size: 13px; font-weight: 600; color: #666; margin-bottom: 8px;">商品汇总</div>
+                                    ${ms.menu_summary.map(item => `
+                                        <div style="display: flex; justify-content: space-between; padding: 4px 0; font-size: 13px;">
+                                            <span>${item.name} <span style="color: #888;">(${item.participants.join('、')})</span></span>
+                                            <span style="font-weight: 600;">x${item.total_quantity} · ¥${(item.price * item.total_quantity).toFixed(1)}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : ''}
+                            
+                            ${ms.participants.length > 0 ? `
+                                <div>
+                                    <div style="font-size: 13px; font-weight: 600; color: #666; margin-bottom: 8px;">个人订单</div>
+                                    ${ms.participants.map(p => `
+                                        <div style="background: #f9f9f9; border-radius: 8px; padding: 10px; margin-bottom: 8px;">
+                                            <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                                                <div style="display: flex; align-items: center; gap: 8px;">
+                                                    <span style="font-weight: 600; font-size: 14px;">${p.participant.name}</span>
+                                                    <span class="status-badge ${p.participant.paid ? 'paid-badge' : 'unpaid-badge'}" style="font-size: 11px;">
+                                                        ${p.participant.paid ? '已付' : '未付'}
+                                                    </span>
+                                                </div>
+                                                <span style="font-weight: bold; color: #eb3349;">¥${p.total.toFixed(1)}</span>
+                                            </div>
+                                            <div style="font-size: 12px; color: #666;">
+                                                ${p.items.map(item => `${item.name} x${item.quantity}`).join('、')}
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }
+                
+                if (summary.participants_overview.length > 0) {
+                    html += `
+                        <div class="card">
+                            <div class="card-title">个人总览（跨商家汇总）</div>
+                            ${summary.participants_overview.map(p => `
+                                <div class="summary-card">
+                                    <div class="summary-header">
+                                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                            <span class="summary-name">${p.name}</span>
+                                            <span class="status-badge ${p.paid ? 'paid-badge' : 'unpaid-badge'}">
+                                                ${p.paid ? '已付款' : '未付款'}
+                                            </span>
+                                        </div>
+                                        <span class="summary-total">¥${p.total.toFixed(1)}</span>
+                                    </div>
+                                    <div style="font-size: 12px; color: #888; margin-top: 8px;">
+                                        分别在：${Object.keys(p.orders_by_merchant).join('、')} 点单
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+                
+                container.innerHTML = html;
+                
+            } catch (e) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">❌</div><p>加载失败，请返回重试</p></div>';
+                console.error(e);
+            }
+        }
+        
+        async function togglePayment(participantId, isCurrentlyPaid) {
+            try {
+                const response = await fetch(`/api/participants/${participantId}/pay`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ paid: !isCurrentlyPaid })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showToast(isCurrentlyPaid ? '已标记为未付款' : '已标记为已付款');
+                    if (currentOrderType === 'batch') {
+                        loadFullBatchSummary();
+                        loadBatchSummary();
+                    } else {
+                        loadFullSummary();
+                        loadSummary();
+                    }
+                }
+            } catch (e) {
+                showToast('操作失败');
+                console.error(e);
+            }
+        }
+        
+        async function deleteParticipantFromSummary(participantId, name) {
+            if (!confirm(`确定要删除「${name}」的订单吗？`)) return;
+            
+            try {
+                const url = currentOrderType === 'batch' 
+                    ? `/api/group-orders/${currentShareCode}/participants/${participantId}`
+                    : `/api/group-orders/${currentShareCode}/participants/${participantId}`;
+                
+                const response = await fetch(url, {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showToast(`已删除「${name}」的订单`);
+                    if (currentOrderType === 'batch') {
+                        loadFullBatchSummary();
+                        loadBatchSummary();
+                    } else {
+                        loadFullSummary();
+                        loadSummary();
+                    }
+                }
+            } catch (e) {
+                showToast('操作失败');
+                console.error(e);
+            }
+        }
+        
+        async function joinByCode() {
+            const code = document.getElementById('join-code').value.trim().toUpperCase();
+            if (!code) {
+                showToast('请输入拼单码');
+                return;
+            }
+            
+            currentShareCode = code;
+            fromPage = 'home';
+            
+            try {
+                const batchResponse = await fetch(`/api/batches/${code}`);
+                if (batchResponse.ok) {
+                    currentOrderType = 'batch';
+                    const batchData = await batchResponse.json();
+                    currentBatchData = batchData;
+                    loadJoinPageBatch(code);
+                    return;
+                }
+                
+                const orderResponse = await fetch(`/api/group-orders/${code}`);
+                if (orderResponse.ok) {
+                    currentOrderType = 'single';
+                    loadJoinPage(code);
+                    return;
+                }
+                
+                showToast('未找到该拼单，请检查拼单码是否正确');
+                
+            } catch (e) {
+                showToast('网络错误，请重试');
+                console.error(e);
+            }
+        }
+        
+        async function loadJoinPage(shareCode) {
+            const container = document.getElementById('join-content');
+            container.innerHTML = '<div class="loading active"><div class="spinner"></div><p>加载拼单信息...</p></div>';
+            
+            try {
+                const orderResponse = await fetch(`/api/group-orders/${shareCode}`);
+                const groupOrder = await orderResponse.json();
+                
+                if (groupOrder.status !== 'active') {
+                    container.innerHTML = `
+                        <div class="card">
+                            <div class="card-title">拼单状态</div>
+                            <div class="empty-state">
+                                <div class="empty-icon">🔒</div>
+                                <p>该拼单已${groupOrder.status === 'closed' ? '结束' : '过期'}</p>
+                                <p style="font-size: 12px; color: #aaa; margin-top: 8px;">无法再加入</p>
+                            </div>
+                        </div>
+                        <button class="btn btn-secondary" onclick="navigateTo('home')">返回首页</button>
+                    `;
+                    navigateTo('join');
+                    return;
+                }
+                
+                const menuResponse = await fetch(`/api/merchants/${groupOrder.merchant_id}/menu`);
+                const menuData = await menuResponse.json();
+                menuDataCache = menuData;
+                
+                renderJoinPage(groupOrder, menuData);
+                navigateTo('join');
+                
+            } catch (e) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">❌</div><p>加载失败，请重试</p></div>';
+                console.error(e);
+            }
+        }
+        
+        async function loadJoinPageBatch(shareCode) {
+            const container = document.getElementById('join-content');
+            container.innerHTML = '<div class="loading active"><div class="spinner"></div><p>加载拼单信息...</p></div>';
+            
+            try {
+                const batchResponse = await fetch(`/api/batches/${shareCode}`);
+                const batchData = await batchResponse.json();
+                
+                if (batchData.batch.status !== 'active') {
+                    container.innerHTML = `
+                        <div class="card">
+                            <div class="card-title">拼单状态</div>
+                            <div class="empty-state">
+                                <div class="empty-icon">🔒</div>
+                                <p>该拼单已${batchData.batch.status === 'closed' ? '结束' : '过期'}</p>
+                                <p style="font-size: 12px; color: #aaa; margin-top: 8px;">无法再加入</p>
+                            </div>
+                        </div>
+                        <button class="btn btn-secondary" onclick="navigateTo('home')">返回首页</button>
+                    `;
+                    navigateTo('join');
+                    return;
+                }
+                
+                currentBatchData = batchData;
+                multiSelectedItems = {};
+                
+                for (const go of batchData.group_orders) {
+                    const menuResponse = await fetch(`/api/merchants/${go.merchant_id}/menu`);
+                    const menuData = await menuResponse.json();
+                    multiSelectedItems[go.share_code] = {
+                        merchant: go.merchant,
+                        merchant_id: go.merchant_id,
+                        share_code: go.share_code,
+                        menu: menuData,
+                        items: {}
+                    };
+                }
+                
+                renderJoinPageBatch(batchData);
+                navigateTo('join');
+                
+            } catch (e) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">❌</div><p>加载失败，请重试</p></div>';
+                console.error(e);
+            }
+        }
+        
+        function renderJoinPage(groupOrder, menuData) {
+            document.getElementById('join-header-title').textContent = `加入拼单 - ${menuData.merchant.name}`;
+            
+            const container = document.getElementById('join-content');
+            
+            let html = `
+                <div class="card">
+                    <div class="card-title">拼单信息</div>
+                    <div class="merchant-detail">
+                        <div class="merchant-detail-name">${menuData.merchant.name}</div>
+                        <div class="merchant-detail-info">发起人: ${groupOrder.initiator_name}</div>
+                        <div style="margin-top: 8px;">
+                            <span class="status-badge status-active">进行中</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">您的信息</div>
+                    <div class="form-group">
+                        <label class="form-label">姓名 *</label>
+                        <input type="text" id="join-name" class="form-input" placeholder="请输入您的姓名">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">联系电话</label>
+                        <input type="tel" id="join-phone" class="form-input" placeholder="选填">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">备注</label>
+                        <textarea id="join-note" class="form-input form-textarea" placeholder="有什么特殊要求吗？"></textarea>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">选择菜品</div>
+            `;
+            
+            for (const [category, items] of Object.entries(menuData.menu)) {
+                html += `
+                    <div class="menu-section">
+                        <div class="menu-category">${category}</div>
+                        ${items.map(item => `
+                            <div class="menu-item">
+                                <div class="menu-item-info">
+                                    <div class="menu-item-name">${item.name}</div>
+                                    <div class="menu-item-desc">${item.description || ''}</div>
+                                    <div class="menu-item-price">¥${item.price.toFixed(1)}</div>
+                                </div>
+                                <div class="menu-item-controls">
+                                    <div class="qty-btn minus" onclick="updateItemQty(${item.id}, -1, ${item.price})">-</div>
+                                    <div class="qty-value" id="qty-${item.id}">0</div>
+                                    <div class="qty-btn plus" onclick="updateItemQty(${item.id}, 1, ${item.price})">+</div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+            
+            html += `</div>`;
+            
+            container.innerHTML = html;
+            
+            renderSelectedItemsBar();
+        }
+        
+        function renderJoinPageBatch(batchData) {
+            document.getElementById('join-header-title').textContent = '多商家拼单';
+            
+            const container = document.getElementById('join-content');
+            
+            let html = `
+                <div class="card">
+                    <div class="card-title">拼单信息</div>
+                    <div class="merchant-detail">
+                        <div class="merchant-detail-name">多商家拼单</div>
+                        <div class="merchant-detail-info">发起人: ${batchData.batch.initiator_name}</div>
+                        <div style="margin-top: 12px;" class="batch-merchant-selector" style="justify-content: center;">
+                            ${batchData.group_orders.map(o => `
+                                <span class="batch-merchant-tag">${o.merchant?.name || '商家'}</span>
+                            `).join('')}
+                        </div>
+                        <div style="margin-top: 8px;">
+                            <span class="status-badge status-active">进行中</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">您的信息</div>
+                    <div class="form-group">
+                        <label class="form-label">姓名 *</label>
+                        <input type="text" id="join-name" class="form-input" placeholder="请输入您的姓名">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">联系电话</label>
+                        <input type="tel" id="join-phone" class="form-input" placeholder="选填">
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">选择商家点单</div>
+                    <div class="merchant-tabs">
+            `;
+            
+            const shareCodes = Object.keys(multiSelectedItems);
+            shareCodes.forEach((code, index) => {
+                const data = multiSelectedItems[code];
+                const activeClass = index === 0 ? 'active' : '';
+                html += `<button class="merchant-tab ${activeClass}" onclick="switchMerchantTab('${code}', this)">${data.merchant.name}</button>`;
+            });
+            
+            html += `</div>`;
+            
+            shareCodes.forEach((code, index) => {
+                const data = multiSelectedItems[code];
+                const displayStyle = index === 0 ? 'block' : 'none';
+                
+                html += `<div id="merchant-section-${code}" class="merchant-section" style="display: ${displayStyle};">`;
+                html += `<div class="merchant-section-header"><div class="merchant-section-title">${data.merchant.name}</div></div>`;
+                
+                for (const [category, items] of Object.entries(data.menu.menu)) {
+                    html += `
+                        <div class="menu-section">
+                            <div class="menu-category">${category}</div>
+                            ${items.map(item => `
+                                <div class="menu-item">
+                                    <div class="menu-item-info">
+                                        <div class="menu-item-name">${item.name}</div>
+                                        <div class="menu-item-desc">${item.description || ''}</div>
+                                        <div class="menu-item-price">¥${item.price.toFixed(1)}</div>
+                                    </div>
+                                    <div class="menu-item-controls">
+                                        <div class="qty-btn minus" onclick="updateMultiItemQty('${code}', ${item.id}, -1, ${item.price})">-</div>
+                                        <div class="qty-value" id="multi-qty-${code}-${item.id}">0</div>
+                                        <div class="qty-btn plus" onclick="updateMultiItemQty('${code}', ${item.id}, 1, ${item.price})">+</div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+                
+                html += `</div>`;
+            });
+            
+            html += `</div>`;
+            
+            container.innerHTML = html;
+            
+            renderMultiSelectedItemsBar();
+        }
+        
+        function switchMerchantTab(shareCode, btn) {
+            document.querySelectorAll('.merchant-tab').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            Object.keys(multiSelectedItems).forEach(code => {
+                const section = document.getElementById(`merchant-section-${code}`);
+                if (section) {
+                    section.style.display = code === shareCode ? 'block' : 'none';
+                }
+            });
+        }
+        
+        function updateItemQty(itemId, delta, price) {
+            if (!selectedItems[itemId]) {
+                selectedItems[itemId] = { menu_item_id: itemId, quantity: 0, price: price };
+            }
+            
+            selectedItems[itemId].quantity += delta;
+            if (selectedItems[itemId].quantity < 0) selectedItems[itemId].quantity = 0;
+            
+            const qtyEl = document.getElementById(`qty-${itemId}`);
+            if (qtyEl) qtyEl.textContent = selectedItems[itemId].quantity;
+            
+            renderSelectedItemsBar();
+        }
+        
+        function updateMultiItemQty(shareCode, itemId, delta, price) {
+            if (!multiSelectedItems[shareCode].items[itemId]) {
+                multiSelectedItems[shareCode].items[itemId] = { menu_item_id: itemId, quantity: 0, price: price };
+            }
+            
+            multiSelectedItems[shareCode].items[itemId].quantity += delta;
+            if (multiSelectedItems[shareCode].items[itemId].quantity < 0) {
+                multiSelectedItems[shareCode].items[itemId].quantity = 0;
+            }
+            
+            const qtyEl = document.getElementById(`multi-qty-${shareCode}-${itemId}`);
+            if (qtyEl) qtyEl.textContent = multiSelectedItems[shareCode].items[itemId].quantity;
+            
+            renderMultiSelectedItemsBar();
+        }
+        
+        function renderSelectedItemsBar() {
+            let existingBar = document.getElementById('selected-items-bar');
+            if (!existingBar) {
+                const container = document.getElementById('join-content');
+                const bar = document.createElement('div');
+                bar.id = 'selected-items-bar';
+                bar.className = 'selected-items';
+                container.appendChild(bar);
+                existingBar = bar;
+            }
+            
+            const selectedList = Object.values(selectedItems).filter(i => i.quantity > 0);
+            const totalQty = selectedList.reduce((sum, i) => sum + i.quantity, 0);
+            const totalPrice = selectedList.reduce((sum, i) => sum + i.quantity * i.price, 0);
+            
+            if (totalQty === 0) {
+                existingBar.style.display = 'none';
+                return;
+            }
+            
+            existingBar.style.display = 'block';
+            
+            let itemsHtml = selectedList.map(item => {
+                const menuItem = findMenuItem(item.menu_item_id);
+                return `${menuItem?.name || '商品'} x${item.quantity}`;
+            }).join('、');
+            
+            existingBar.innerHTML = `
+                <div class="selected-summary">
+                    <div>
+                        <span class="selected-count">已选 ${totalQty} 件</span>
+                        <span style="font-size: 13px; color: #888; margin-left: 8px;">${itemsHtml}</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span class="selected-total">¥${totalPrice.toFixed(1)}</span>
+                        <button class="btn btn-primary btn-small" onclick="submitJoinOrder()">提交</button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function renderMultiSelectedItemsBar() {
+            let existingBar = document.getElementById('selected-items-bar');
+            if (!existingBar) {
+                const container = document.getElementById('join-content');
+                const bar = document.createElement('div');
+                bar.id = 'selected-items-bar';
+                bar.className = 'selected-items';
+                container.appendChild(bar);
+                existingBar = bar;
+            }
+            
+            let totalQty = 0;
+            let totalPrice = 0;
+            const merchantSummaries = [];
+            
+            for (const [code, data] of Object.entries(multiSelectedItems)) {
+                const selectedList = Object.values(data.items).filter(i => i.quantity > 0);
+                const mQty = selectedList.reduce((sum, i) => sum + i.quantity, 0);
+                const mPrice = selectedList.reduce((sum, i) => sum + i.quantity * i.price, 0);
+                
+                if (mQty > 0) {
+                    totalQty += mQty;
+                    totalPrice += mPrice;
+                    merchantSummaries.push(`${data.merchant.name}: ¥${mPrice.toFixed(1)}`);
+                }
+            }
+            
+            if (totalQty === 0) {
+                existingBar.style.display = 'none';
+                return;
+            }
+            
+            existingBar.style.display = 'block';
+            
+            existingBar.innerHTML = `
+                <div class="selected-summary">
+                    <div>
+                        <span class="selected-count">已选 ${totalQty} 件</span>
+                        <div style="font-size: 12px; color: #888; margin-top: 4px;">${merchantSummaries.join(' | ')}</div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span class="selected-total">¥${totalPrice.toFixed(1)}</span>
+                        <button class="btn btn-primary btn-small" onclick="submitMultiJoinOrder()">提交</button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function findMenuItem(itemId) {
+            if (!menuDataCache) return null;
+            for (const items of Object.values(menuDataCache.menu)) {
+                const found = items.find(i => i.id === itemId);
+                if (found) return found;
+            }
+            return null;
+        }
+        
+        async function submitJoinOrder() {
+            const name = document.getElementById('join-name').value.trim();
+            if (!name) {
+                showToast('请输入您的姓名');
+                return;
+            }
+            
+            const selectedList = Object.values(selectedItems).filter(i => i.quantity > 0);
+            if (selectedList.length === 0) {
+                showToast('请至少选择一件商品');
+                return;
+            }
+            
+            const phone = document.getElementById('join-phone').value.trim() || null;
+            const note = document.getElementById('join-note').value.trim() || null;
+            
+            try {
+                const response = await fetch(`/api/group-orders/${currentShareCode}/join`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: name,
+                        phone: phone,
+                        note: note,
+                        items: selectedList.map(i => ({
+                            menu_item_id: i.menu_item_id,
+                            quantity: i.quantity
+                        }))
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    if (result.is_update) {
+                        showToast(`已更新您的订单！共 ¥${result.total.toFixed(1)}`);
+                    } else {
+                        showToast(`下单成功！共 ¥${result.total.toFixed(1)}`);
+                    }
+                    
+                    recentOrders.unshift({
+                        code: currentShareCode,
+                        type: currentOrderType,
+                        time: new Date().toISOString()
+                    });
+                    recentOrders = recentOrders.slice(0, 10);
+                    localStorage.setItem('recentOrders', JSON.stringify(recentOrders));
+                    
+                    navigateTo('home');
+                } else {
+                    if (result.status === 'expired' || result.status === 'closed') {
+                        showToast('拼单已结束，无法加入');
+                    } else {
+                        showToast(result.error || '下单失败，请重试');
+                    }
+                }
+            } catch (e) {
+                showToast('网络错误，请重试');
+                console.error(e);
+            }
+        }
+        
+        async function submitMultiJoinOrder() {
+            const name = document.getElementById('join-name').value.trim();
+            if (!name) {
+                showToast('请输入您的姓名');
+                return;
+            }
+            
+            let hasSelection = false;
+            for (const data of Object.values(multiSelectedItems)) {
+                if (Object.values(data.items).filter(i => i.quantity > 0).length > 0) {
+                    hasSelection = true;
+                    break;
+                }
+            }
+            
+            if (!hasSelection) {
+                showToast('请至少选择一件商品');
+                return;
+            }
+            
+            const phone = document.getElementById('join-phone').value.trim() || null;
+            
+            let successCount = 0;
+            const totalMerchants = Object.keys(multiSelectedItems).length;
+            
+            for (const [code, data] of Object.entries(multiSelectedItems)) {
+                const selectedList = Object.values(data.items).filter(i => i.quantity > 0);
+                
+                if (selectedList.length > 0) {
+                    try {
+                        const response = await fetch(`/api/group-orders/${code}/join`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                name: name,
+                                phone: phone,
+                                items: selectedList.map(i => ({
+                                    menu_item_id: i.menu_item_id,
+                                    quantity: i.quantity
+                                }))
+                            })
+                        });
+                        
+                        const result = await response.json();
+                        if (result.success) {
+                            successCount++;
+                        }
+                    } catch (e) {
+                        console.error(e);
+                    }
+                } else {
+                    successCount++;
+                }
+            }
+            
+            if (successCount === totalMerchants) {
+                showToast('下单成功！');
+                
+                recentOrders.unshift({
+                    code: currentShareCode,
+                    type: currentOrderType,
+                    time: new Date().toISOString()
+                });
+                recentOrders = recentOrders.slice(0, 10);
+                localStorage.setItem('recentOrders', JSON.stringify(recentOrders));
+                
+                navigateTo('home');
+            } else {
+                showToast('部分订单提交失败，请重试');
+            }
+        }
+        
+        function goBackFromJoin() {
+            selectedItems = {};
+            multiSelectedItems = {};
+            existingParticipant = null;
+            menuDataCache = null;
+            navigateTo(fromPage);
+        }
+        
+        function updateRecentOrdersDisplay() {
+            const container = document.getElementById('recent-orders');
+            
+            if (recentOrders.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📋</div>
+                        <p>暂无拼单记录</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = recentOrders.slice(0, 5).map(o => `
+                <div class="merchant-item" onclick="quickJoin('${o.code}')">
+                    <div class="merchant-logo" style="width: 40px; height: 40px; font-size: 16px;">
+                        ${o.type === 'batch' ? '多' : (o.merchant?.charAt(0) || '拼')}
+                    </div>
+                    <div class="merchant-info">
+                        <h3>${o.merchant || o.merchants || '拼单'}</h3>
+                        <p>${o.initiator || ''} · ${new Date(o.time).toLocaleString()}</p>
+                    </div>
+                    <div style="margin-left: auto; font-size: 14px; color: #667eea;">
+                        ${o.code}
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function quickJoin(code) {
+            currentShareCode = code;
+            fromPage = 'home';
+            document.getElementById('join-code').value = code;
+            joinByCode();
+        }
+        
+        window.addEventListener('hashchange', function() {
+            const hash = window.location.hash.slice(1);
+            if (hash && hash !== currentPage) {
+                if (['home', 'create', 'share', 'join', 'summary'].includes(hash)) {
+                    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                    const targetPage = document.getElementById(`page-${hash}`);
+                    if (targetPage) targetPage.classList.add('active');
+                    currentPage = hash;
+                }
+            }
+        });
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            updateRecentOrdersDisplay();
+            
+            const hash = window.location.hash.slice(1);
+            if (hash === 'create') {
+                navigateTo('create');
+            }
+            
+            const input = document.getElementById('join-code');
+            if (input) {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        joinByCode();
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
